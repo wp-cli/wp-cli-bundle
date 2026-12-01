@@ -288,7 +288,7 @@ Feature: WP-CLI Commands
       WP_CLI::add_command( 'command', 'Custom_Command_Class' );
       """
 
-    When I try `wp --require=custom-cmd.php command invalid < session_no`
+    When I try `WP_CLI_AUTOCORRECT=confirm wp --require=custom-cmd.php command invalid < session_no`
     Then STDERR should contain:
       """
       Warning: 'invalid' is not a registered subcommand of 'command'. See 'wp help command' for available subcommands.
@@ -1185,19 +1185,19 @@ Feature: WP-CLI Commands
       n
       """
 
-    When I try `wp clu < session_no`
+    When I try `WP_CLI_AUTOCORRECT=confirm wp clu < session_no`
     Then STDOUT should contain:
       """
       Did you mean 'cli'?
       """
 
-    When I try `wp cli nfo < session_no`
+    When I try `WP_CLI_AUTOCORRECT=confirm wp cli nfo < session_no`
     Then STDOUT should contain:
       """
       Did you mean 'info'?
       """
 
-    When I try `wp cli beyondlevenshteinthreshold`
+    When I try `WP_CLI_AUTOCORRECT=confirm wp cli beyondlevenshteinthreshold`
     Then STDOUT should not contain:
       """
       Did you mean
