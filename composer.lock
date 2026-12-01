@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "1b8f4bbe8cecef25b29223dca41f8172",
+    "content-hash": "57d013644b7244d3e514e0c096ca96f4",
     "packages": [
         {
             "name": "composer/semver",
@@ -2792,16 +2792,16 @@
         },
         {
             "name": "wp-cli/wp-cli",
-            "version": "dev-main",
+            "version": "v3.0.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/wp-cli/wp-cli.git",
-                "reference": "c3ddcfd01273a7692caa4c787398a4d725f5a3a2"
+                "reference": "da33766c9baab287b6dddc95d63908f11e52c2be"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/wp-cli/wp-cli/zipball/c3ddcfd01273a7692caa4c787398a4d725f5a3a2",
-                "reference": "c3ddcfd01273a7692caa4c787398a4d725f5a3a2",
+                "url": "https://api.github.com/repos/wp-cli/wp-cli/zipball/da33766c9baab287b6dddc95d63908f11e52c2be",
+                "reference": "da33766c9baab287b6dddc95d63908f11e52c2be",
                 "shasum": ""
             },
             "require": {
@@ -2825,7 +2825,6 @@
                 "ext-readline": "Include for a better --prompt implementation",
                 "ext-zip": "Needed to support extraction of ZIP archives when doing downloads or updates"
             },
-            "default-branch": true,
             "bin": [
                 "bin/wp",
                 "bin/wp.bat"
@@ -2873,7 +2872,7 @@
                 "issues": "https://github.com/wp-cli/wp-cli/issues",
                 "source": "https://github.com/wp-cli/wp-cli"
             },
-            "time": "2026-12-01T19:14:53+00:00"
+            "time": "2026-12-01T19:52:28+00:00"
         },
         {
             "name": "wp-cli/wp-config-transformer",
@@ -7908,9 +7907,7 @@
     ],
     "aliases": [],
     "minimum-stability": "dev",
-    "stability-flags": {
-        "wp-cli/wp-cli": 20
-    },
+    "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {

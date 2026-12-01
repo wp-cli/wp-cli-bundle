@@ -37,7 +37,7 @@
     "wp-cli/site-health-command": "^1",
     "wp-cli/super-admin-command": "^3",
     "wp-cli/widget-command": "^3",
-    "wp-cli/wp-cli": "dev-main"
+    "wp-cli/wp-cli": "^3.0.1"
   },
   "require-dev": {
     "symfony/finder": "^5.4",
