@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "af565711743db223d9d8e400f1a647e5",
+    "content-hash": "1b8f4bbe8cecef25b29223dca41f8172",
     "packages": [
         {
             "name": "composer/semver",
@@ -2792,16 +2792,16 @@
         },
         {
             "name": "wp-cli/wp-cli",
-            "version": "v3.0.0",
+            "version": "dev-main",
             "source": {
                 "type": "git",
                 "url": "https://github.com/wp-cli/wp-cli.git",
-                "reference": "68f81d13ca62e9004e2b296a9a624bbea8e5f5cf"
+                "reference": "86153fe97ac880271d4c7699853108badf91c910"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/wp-cli/wp-cli/zipball/68f81d13ca62e9004e2b296a9a624bbea8e5f5cf",
-                "reference": "68f81d13ca62e9004e2b296a9a624bbea8e5f5cf",
+                "url": "https://api.github.com/repos/wp-cli/wp-cli/zipball/86153fe97ac880271d4c7699853108badf91c910",
+                "reference": "86153fe97ac880271d4c7699853108badf91c910",
                 "shasum": ""
             },
             "require": {
@@ -2825,6 +2825,7 @@
                 "ext-readline": "Include for a better --prompt implementation",
                 "ext-zip": "Needed to support extraction of ZIP archives when doing downloads or updates"
             },
+            "default-branch": true,
             "bin": [
                 "bin/wp",
                 "bin/wp.bat"
@@ -2845,7 +2846,7 @@
                     "cli version"
                 ],
                 "branch-alias": {
-                    "dev-main": "3.0.x-dev"
+                    "dev-main": "3.x-dev"
                 }
             },
             "autoload": {
@@ -2872,7 +2873,7 @@
                 "issues": "https://github.com/wp-cli/wp-cli/issues",
                 "source": "https://github.com/wp-cli/wp-cli"
             },
-            "time": "2026-12-01T15:15:56+00:00"
+            "time": "2026-12-01T16:43:06+00:00"
         },
         {
             "name": "wp-cli/wp-config-transformer",
@@ -7907,7 +7908,9 @@
     ],
     "aliases": [],
     "minimum-stability": "dev",
-    "stability-flags": {},
+    "stability-flags": {
+        "wp-cli/wp-cli": 20
+    },
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
