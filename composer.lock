@@ -2796,12 +2796,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/wp-cli/wp-cli.git",
-                "reference": "86153fe97ac880271d4c7699853108badf91c910"
+                "reference": "c3ddcfd01273a7692caa4c787398a4d725f5a3a2"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/wp-cli/wp-cli/zipball/86153fe97ac880271d4c7699853108badf91c910",
-                "reference": "86153fe97ac880271d4c7699853108badf91c910",
+                "url": "https://api.github.com/repos/wp-cli/wp-cli/zipball/c3ddcfd01273a7692caa4c787398a4d725f5a3a2",
+                "reference": "c3ddcfd01273a7692caa4c787398a4d725f5a3a2",
                 "shasum": ""
             },
             "require": {
@@ -2873,7 +2873,7 @@
                 "issues": "https://github.com/wp-cli/wp-cli/issues",
                 "source": "https://github.com/wp-cli/wp-cli"
             },
-            "time": "2026-12-01T16:43:06+00:00"
+            "time": "2026-12-01T19:14:53+00:00"
         },
         {
             "name": "wp-cli/wp-config-transformer",
@@ -7531,16 +7531,16 @@
         },
         {
             "name": "wp-cli/package-command",
-            "version": "v3.1.0",
+            "version": "v3.1.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/wp-cli/package-command.git",
-                "reference": "2b16ce4e88fb05a838a643cc16d023759467dc7a"
+                "reference": "6487f3a671701f96876035bbf50023401b164985"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/wp-cli/package-command/zipball/2b16ce4e88fb05a838a643cc16d023759467dc7a",
-                "reference": "2b16ce4e88fb05a838a643cc16d023759467dc7a",
+                "url": "https://api.github.com/repos/wp-cli/package-command/zipball/6487f3a671701f96876035bbf50023401b164985",
+                "reference": "6487f3a671701f96876035bbf50023401b164985",
                 "shasum": ""
             },
             "require": {
@@ -7592,9 +7592,9 @@
             "homepage": "https://github.com/wp-cli/package-command",
             "support": {
                 "issues": "https://github.com/wp-cli/package-command/issues",
-                "source": "https://github.com/wp-cli/package-command/tree/v3.1.0"
+                "source": "https://github.com/wp-cli/package-command/tree/v3.1.1"
             },
-            "time": "2026-11-25T08:14:18+00:00"
+            "time": "2026-12-01T18:53:31+00:00"
         },
         {
             "name": "wp-cli/wp-cli-tests",
