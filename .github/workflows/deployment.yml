@@ -359,6 +359,7 @@ jobs:
           bash bundle/utils/copy-release-package.sh rpm-src/noarch/wp-cli-*.noarch.rpm rpm
 
       - name: Commit files
+        id: commit
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
@@ -370,8 +371,12 @@ jobs:
           fi
 
           git commit -m "rpm build: $GITHUB_REPOSITORY@$GITHUB_SHA"
+          echo "committed=true" >> "$GITHUB_OUTPUT"
 
+      # Nothing to push otherwise, and a no-op push can still fail when
+      # another build pushed to gh-pages in the meantime.
       - name: Push changes
+        if: ${{ steps.commit.outputs.committed == 'true' }}
         uses: ad-m/github-push-action@881a6320fdb16eb5318c5054f31c218aec2b324c # v1
         with:
           github_token: ${{ secrets.ACTIONS_BOT }}
@@ -469,6 +474,7 @@ jobs:
           bash bundle/utils/copy-release-package.sh php-wpcli*all.deb deb
 
       - name: Commit files
+        id: commit
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
@@ -480,8 +486,12 @@ jobs:
           fi
 
           git commit -m "deb build: $GITHUB_REPOSITORY@$GITHUB_SHA"
+          echo "committed=true" >> "$GITHUB_OUTPUT"
 
+      # Nothing to push otherwise, and a no-op push can still fail when
+      # another build pushed to gh-pages in the meantime.
       - name: Push changes
+        if: ${{ steps.commit.outputs.committed == 'true' }}
         uses: ad-m/github-push-action@881a6320fdb16eb5318c5054f31c218aec2b324c # v1
         with:
           github_token: ${{ secrets.ACTIONS_BOT }}

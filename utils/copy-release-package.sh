@@ -11,8 +11,8 @@
 # yet is therefore replaced.
 #
 # A package for a published release is never replaced, as users may already
-# have installed it. Published releases on wp-cli/wp-cli are what counts;
-# drafts are not visible to the API without push access, so they do not.
+# have installed it. Published releases on wp-cli/wp-cli are what counts: the
+# release-by-tag endpoint never returns drafts, whatever the credentials.
 
 set -euo pipefail
 
@@ -25,7 +25,11 @@ PACKAGE="$1"
 NAME="$(basename "$PACKAGE")"
 DEST="$2/$NAME"
 
-if [[ "$NAME" =~ ^php-wpcli_(.+)_all\.deb$ ]] || [[ "$NAME" =~ ^wp-cli-(.+)-[0-9]+\.noarch\.rpm$ ]]; then
+# Only a plain version is accepted: it ends up in the API path below, and
+# php-wpcli_latest_all.deb must never match. The RPM release may carry a
+# %{?dist} suffix (wp-cli-3.0.1-3.el9.noarch.rpm).
+VERSION_PATTERN='[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?'
+if [[ "$NAME" =~ ^php-wpcli_(${VERSION_PATTERN})_all\.deb$ ]] || [[ "$NAME" =~ ^wp-cli-(${VERSION_PATTERN})-[0-9]+(\.[^.]+)?\.noarch\.rpm$ ]]; then
 	VERSION="${BASH_REMATCH[1]}"
 else
 	echo "::error::Cannot tell the version of $NAME." >&2
