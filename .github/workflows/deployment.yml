@@ -350,15 +350,25 @@ jobs:
           chmod +x /tmp/wp-cli-php-probe
           WP_CLI_PHP=/tmp/wp-cli-php-probe WP_CLI_PHP_ARGS="-d memory_limit=256M" rpm-verify/usr/bin/wp cli version
 
+      # Replaces the package of a version that is not released yet, so it
+      # always carries the Phar this push built; never touches a released one.
       - name: Copy RPM package into builds folder
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          cp -n rpm-src/noarch/wp-cli-*.noarch.rpm rpm
+          bash bundle/utils/copy-release-package.sh rpm-src/noarch/wp-cli-*.noarch.rpm rpm
 
       - name: Commit files
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
           git add rpm
+
+          if git diff --staged --quiet; then
+            echo "The RPM package in wp-cli/builds is already up to date."
+            exit 0
+          fi
+
           git commit -m "rpm build: $GITHUB_REPOSITORY@$GITHUB_SHA"
 
       - name: Push changes
@@ -450,15 +460,25 @@ jobs:
             exit 1
           fi
 
+      # Replaces the package of a version that is not released yet, so it
+      # always carries the Phar this push built; never touches a released one.
       - name: Copy DEB package into builds folder
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          cp -n php-wpcli*all.deb deb
+          bash bundle/utils/copy-release-package.sh php-wpcli*all.deb deb
 
       - name: Commit files
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
           git add deb
+
+          if git diff --staged --quiet; then
+            echo "The DEB package in wp-cli/builds is already up to date."
+            exit 0
+          fi
+
           git commit -m "deb build: $GITHUB_REPOSITORY@$GITHUB_SHA"
 
       - name: Push changes
