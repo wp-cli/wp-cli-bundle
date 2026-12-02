@@ -350,18 +350,33 @@ jobs:
           chmod +x /tmp/wp-cli-php-probe
           WP_CLI_PHP=/tmp/wp-cli-php-probe WP_CLI_PHP_ARGS="-d memory_limit=256M" rpm-verify/usr/bin/wp cli version
 
+      # Replaces the package of a version that is not released yet, so it
+      # always carries the Phar this push built; never touches a released one.
       - name: Copy RPM package into builds folder
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          cp -n rpm-src/noarch/wp-cli-*.noarch.rpm rpm
+          bash bundle/utils/copy-release-package.sh rpm-src/noarch/wp-cli-*.noarch.rpm rpm
 
       - name: Commit files
+        id: commit
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
           git add rpm
-          git commit -m "rpm build: $GITHUB_REPOSITORY@$GITHUB_SHA"
 
+          if git diff --staged --quiet; then
+            echo "The RPM package in wp-cli/builds is already up to date."
+            exit 0
+          fi
+
+          git commit -m "rpm build: $GITHUB_REPOSITORY@$GITHUB_SHA"
+          echo "committed=true" >> "$GITHUB_OUTPUT"
+
+      # Nothing to push otherwise, and a no-op push can still fail when
+      # another build pushed to gh-pages in the meantime.
       - name: Push changes
+        if: ${{ steps.commit.outputs.committed == 'true' }}
         uses: ad-m/github-push-action@881a6320fdb16eb5318c5054f31c218aec2b324c # v1
         with:
           github_token: ${{ secrets.ACTIONS_BOT }}
@@ -450,18 +465,33 @@ jobs:
             exit 1
           fi
 
+      # Replaces the package of a version that is not released yet, so it
+      # always carries the Phar this push built; never touches a released one.
       - name: Copy DEB package into builds folder
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          cp -n php-wpcli*all.deb deb
+          bash bundle/utils/copy-release-package.sh php-wpcli*all.deb deb
 
       - name: Commit files
+        id: commit
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
           git add deb
-          git commit -m "deb build: $GITHUB_REPOSITORY@$GITHUB_SHA"
 
+          if git diff --staged --quiet; then
+            echo "The DEB package in wp-cli/builds is already up to date."
+            exit 0
+          fi
+
+          git commit -m "deb build: $GITHUB_REPOSITORY@$GITHUB_SHA"
+          echo "committed=true" >> "$GITHUB_OUTPUT"
+
+      # Nothing to push otherwise, and a no-op push can still fail when
+      # another build pushed to gh-pages in the meantime.
       - name: Push changes
+        if: ${{ steps.commit.outputs.committed == 'true' }}
         uses: ad-m/github-push-action@881a6320fdb16eb5318c5054f31c218aec2b324c # v1
         with:
           github_token: ${{ secrets.ACTIONS_BOT }}
