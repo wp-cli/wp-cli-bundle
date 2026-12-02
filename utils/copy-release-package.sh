@@ -32,18 +32,21 @@ else
 	exit 1
 fi
 
-if [ -e "$DEST" ] && ! cmp -s "$PACKAGE" "$DEST"; then
-	ERROR_FILE="$(mktemp)"
+if [ -e "$DEST" ]; then
+	if cmp -s "$PACKAGE" "$DEST"; then
+		echo "$DEST is already up to date."
+		exit 0
+	fi
 
-	if gh api "repos/wp-cli/wp-cli/releases/tags/v${VERSION}" --silent 2> "$ERROR_FILE"; then
+	if ERROR="$(gh api "repos/wp-cli/wp-cli/releases/tags/v${VERSION}" --silent 2>&1)"; then
 		echo "::notice::v${VERSION} is already released. Keeping the published $DEST."
 		exit 0
 	fi
 
 	# Fails closed: anything but "no such release" could be a published one.
-	if ! grep -q 'HTTP 404' "$ERROR_FILE"; then
+	if [[ "$ERROR" != *'HTTP 404'* ]]; then
 		echo "::error::Could not check whether v${VERSION} is released:" >&2
-		cat "$ERROR_FILE" >&2
+		printf '%s\n' "$ERROR" >&2
 		exit 1
 	fi
 
