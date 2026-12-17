@@ -53,7 +53,9 @@ Feature: Requests integration with both v1 and v2
     And STDERR should be empty
 
   # This test downgrades to WordPress 5.8, but the SQLite plugin requires 6.0+
-  @require-mysql
+  # Requires a stable release because checksum-based cleanup is skipped when downgrading from a development
+  # build, which leaves the Requests v2 library from the newer version behind, so WP-CLI would use that instead.
+  @require-mysql @require-wp-stable
   Scenario: Current version with WordPress-bundled Requests v1
     Given a WP installation
     # May produce a warning if the checksums for the version being replaced cannot be retrieved, e.g. for a development build.
