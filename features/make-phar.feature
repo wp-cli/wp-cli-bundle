@@ -86,3 +86,25 @@ Feature: Check `utils/make-phar.php` output
       """
       0
       """
+
+  Scenario: Phar stub embeds opt-in worker fast path when Worker\Protocol is present and preserves normal cold execution
+    Given an empty directory
+    And a new Phar with the same version
+
+    When I run `php -d memory_limit=777M {PHAR_PATH} eval 'echo ini_get( "memory_limit" );' --skip-wordpress`
+    Then STDOUT should be:
+      """
+      777M
+      """
+
+    When I run `WP_CLI_ENABLE_WORKER=1 php -d memory_limit=512M {PHAR_PATH} eval 'echo ini_get( "memory_limit" );' --skip-wordpress`
+    Then STDOUT should be:
+      """
+      512M
+      """
+
+    When I run `php -r '$phar = new Phar( "{PHAR_PATH}" ); $stub = $phar->getStub(); $has_proto = isset( $phar["vendor/wp-cli/wp-cli/php/WP_CLI/Worker/Protocol.php"] ); $has_stub = false !== strpos( $stub, "WP_CLI_ENABLE_WORKER" ); echo ( $has_proto === $has_stub ) ? "matched" : "mismatch";'`
+    Then STDOUT should be:
+      """
+      matched
+      """
