@@ -2800,12 +2800,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/wp-cli/wp-cli.git",
-                "reference": "e1e448ba028d270a1e3f8783f1b7541b8672c957"
+                "reference": "77d481c391239cad1b2b29ecc38abda5df1a751d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/wp-cli/wp-cli/zipball/e1e448ba028d270a1e3f8783f1b7541b8672c957",
-                "reference": "e1e448ba028d270a1e3f8783f1b7541b8672c957",
+                "url": "https://api.github.com/repos/wp-cli/wp-cli/zipball/77d481c391239cad1b2b29ecc38abda5df1a751d",
+                "reference": "77d481c391239cad1b2b29ecc38abda5df1a751d",
                 "shasum": ""
             },
             "require": {
@@ -2877,8 +2877,8 @@
                 "issues": "https://github.com/wp-cli/wp-cli/issues",
                 "source": "https://github.com/wp-cli/wp-cli"
             },
-            "time": "2026-12-20T11:38:50+00:00",
-            "published-time": "2026-12-20T11:38:55+00:00"
+            "time": "2026-12-20T15:09:41+00:00",
+            "published-time": "2026-12-20T15:09:45+00:00"
         },
         {
             "name": "wp-cli/wp-config-transformer",
