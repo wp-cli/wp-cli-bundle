@@ -192,6 +192,24 @@ Feature: `wp cli` tasks
       """
     And the return code should be 1
 
+  Scenario: Fail update when sha512 hash is malformed
+    Given an empty directory
+    And a new Phar with version "2.8.0"
+    And that HTTP requests to https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli-nightly.phar.sha512 will respond with:
+      """
+      HTTP/1.1 200 OK
+      Content-Type: text/plain
+
+      invalidsha512hash
+      """
+
+    When I try `{PHAR_PATH} cli update --nightly --yes`
+    Then STDERR should contain:
+      """
+      Error: Invalid sha512 hash received for release.
+      """
+    And the return code should be 1
+
   Scenario: Fail update when sha512 hash mismatches
     Given an empty directory
     And a new Phar with version "2.8.0"
