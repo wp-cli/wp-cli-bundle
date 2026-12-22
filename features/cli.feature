@@ -200,7 +200,7 @@ Feature: `wp cli` tasks
       HTTP/1.1 200 OK
       Content-Type: text/plain
 
-      invalidsha512hash
+      deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef
       """
 
     When I try `{PHAR_PATH} cli update --nightly --yes`
@@ -210,7 +210,7 @@ Feature: `wp cli` tasks
       """
     And STDERR should contain:
       """
-      is different than the release hash (invalidsha512hash).
+      is different than the release hash (deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef).
       """
     And the return code should be 1
 
