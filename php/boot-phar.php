@@ -8,6 +8,7 @@ if ( 'cli' !== PHP_SAPI ) {
 		"In case you were trying to run this file with a web browser, know that this cannot technically work.\n",
 		"When running the WP-CLI binary on the command line, you can ensure you're using the right PHP SAPI",
 		"by checking that `php -v` has the word 'cli' in the first line of output.\n";
+	// phpcs:ignore Generic.PHP.ForbiddenFunctions -- Runs before WP-CLI is loaded.
 	die( -1 );
 }
 
@@ -16,6 +17,7 @@ if ( version_compare( PHP_VERSION, '7.2.24', '<' ) ) {
 		STDERR,
 		sprintf( "Error: WP-CLI requires PHP %s or newer. You are running version %s.\n", '7.2.24', PHP_VERSION )
 	);
+	// phpcs:ignore Generic.PHP.ForbiddenFunctions -- Runs before WP-CLI is loaded.
 	die( -1 );
 }
 
@@ -30,5 +32,6 @@ if ( file_exists( 'phar://wp-cli.phar/php/wp-cli.php' ) ) {
 	include WP_CLI_ROOT . '/php/wp-cli.php';
 } else {
 	echo "Couldn't find 'php/wp-cli.php'. Was this Phar built correctly?";
+	// phpcs:ignore Generic.PHP.ForbiddenFunctions -- WP-CLI could not be loaded.
 	exit( 1 );
 }
