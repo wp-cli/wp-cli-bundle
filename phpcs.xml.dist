@@ -58,9 +58,10 @@
 		<exclude-pattern>*/utils/make-phar\.php$</exclude-pattern>
 	</rule>
 
-	<!-- These are stand-alone scripts run from the command line, outside of WP-CLI,
-		so they cannot use WP_CLI::halt() to set their exit code. -->
+	<!-- These files run outside of WP-CLI or before it is loaded, so they cannot
+		use WP_CLI::halt() to set their exit code. -->
 	<rule ref="Generic.PHP.ForbiddenFunctions">
+		<exclude-pattern>*/php/boot-phar\.php$</exclude-pattern>
 		<exclude-pattern>*/utils/get-package-require-from-composer\.php$</exclude-pattern>
 		<exclude-pattern>*/utils/make-phar\.php$</exclude-pattern>
 	</rule>
