@@ -79,26 +79,20 @@ jobs:
       matrix:
         php: ['8.5', '7.4']
         wp: ['latest']
-        mysql: ['8.0']
+        mysql: ['8.4']
         include:
           - php: '7.4'
             wp: 'trunk'
-            mysql: '5.6'
-          - php: '7.4'
-            wp: 'trunk'
             mysql: '5.7'
           - php: '7.4'
             wp: 'trunk'
             mysql: '8.0'
           - php: '8.5'
             wp: 'trunk'
-            mysql: '8.0'
+            mysql: '8.4'
           - php: '8.5'
             wp: 'trunk'
-            mysql: '5.7'
-          - php: '8.5'
-            wp: 'trunk'
-            mysql: '5.6'
+            mysql: '9.7'
           - php: '7.2'
             wp: '4.9'
             mysql: '5.6'
@@ -115,6 +109,34 @@ jobs:
       - name: Check out source code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # PHP 7.3 and earlier do not support caching_sha2_password (the default
+      # since MySQL 8.0), so configure mysql_native_password for them. MySQL 8.4
+      # requires loading the plugin explicitly, and MySQL 9.0+ removed it.
+      - name: Determine MySQL authentication configuration
+        id: mysql-config
+        shell: bash
+        env:
+          MYSQL_VERSION: ${{ matrix.mysql }}
+          PHP_VERSION: ${{ matrix.php }}
+        run: |
+          case "$PHP_VERSION" in
+            5.*|7.[0-3]|7.[0-3].*)
+              case "$MYSQL_VERSION" in
+                8.4|8.4.*)
+                  {
+                    echo "auth-config<<EOF"
+                    echo "mysql_native_password=ON"
+                    echo "authentication_policy=mysql_native_password,"
+                    echo "EOF"
+                  } >> "$GITHUB_OUTPUT"
+                  ;;
+                5.*|8.[0-3]|8.[0-3].*)
+                  echo "auth-config=default_authentication_plugin=mysql_native_password" >> "$GITHUB_OUTPUT"
+                  ;;
+              esac
+              ;;
+          esac
+
       # Neither the database server nor the built Phar is needed until the tests
       # are prepared, so fetch both in the background while PHP and the Composer
       # dependencies are set up. The MySQL action only downloads its own
@@ -130,7 +152,7 @@ jobs:
           user: wp_cli_test
           password: password1
           my-cnf: |
-            default_authentication_plugin=mysql_native_password
+            ${{ steps.mysql-config.outputs.auth-config }}
 
       - name: Download built Phar file
         background: true
