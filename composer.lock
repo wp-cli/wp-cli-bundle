@@ -2123,16 +2123,16 @@
         },
         {
             "name": "wp-cli/mustangostang-spyc",
-            "version": "0.6.7",
+            "version": "0.6.8",
             "source": {
                 "type": "git",
                 "url": "https://github.com/wp-cli/spyc.git",
-                "reference": "8adbd399bc819c19e36f4aab0aeeb3b918793e1c"
+                "reference": "5038be4a8ca9042b34be73ce577b746d262c9546"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/wp-cli/spyc/zipball/8adbd399bc819c19e36f4aab0aeeb3b918793e1c",
-                "reference": "8adbd399bc819c19e36f4aab0aeeb3b918793e1c",
+                "url": "https://api.github.com/repos/wp-cli/spyc/zipball/5038be4a8ca9042b34be73ce577b746d262c9546",
+                "reference": "5038be4a8ca9042b34be73ce577b746d262c9546",
                 "shasum": ""
             },
             "require": {
@@ -2168,10 +2168,10 @@
             "description": "A simple YAML loader/dumper class for PHP (WP-CLI fork)",
             "homepage": "https://github.com/mustangostang/spyc/",
             "support": {
-                "source": "https://github.com/wp-cli/spyc/tree/0.6.7"
+                "source": "https://github.com/wp-cli/spyc/tree/0.6.8"
             },
-            "time": "2026-10-06T08:59:48+00:00",
-            "published-time": "2026-10-06T09:00:14+00:00"
+            "time": "2026-12-22T11:02:46+00:00",
+            "published-time": "2026-12-22T11:07:31+00:00"
         },
         {
             "name": "wp-cli/php-cli-tools",
@@ -2800,12 +2800,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/wp-cli/wp-cli.git",
-                "reference": "a5eb9bc2f378e8b1fd4ae67913e1ae377e790812"
+                "reference": "94c17d2f6a2d70efe516885effc7f96e90b9e6bf"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/wp-cli/wp-cli/zipball/a5eb9bc2f378e8b1fd4ae67913e1ae377e790812",
-                "reference": "a5eb9bc2f378e8b1fd4ae67913e1ae377e790812",
+                "url": "https://api.github.com/repos/wp-cli/wp-cli/zipball/94c17d2f6a2d70efe516885effc7f96e90b9e6bf",
+                "reference": "94c17d2f6a2d70efe516885effc7f96e90b9e6bf",
                 "shasum": ""
             },
             "require": {
@@ -2877,8 +2877,8 @@
                 "issues": "https://github.com/wp-cli/wp-cli/issues",
                 "source": "https://github.com/wp-cli/wp-cli"
             },
-            "time": "2026-12-22T07:26:41+00:00",
-            "published-time": "2026-12-22T07:26:46+00:00"
+            "time": "2026-12-22T11:43:46+00:00",
+            "published-time": "2026-12-22T11:43:51+00:00"
         },
         {
             "name": "wp-cli/wp-config-transformer",
