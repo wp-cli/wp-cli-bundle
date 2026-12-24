@@ -56,11 +56,29 @@ if ( isset( $runtime_config['version'] ) ) {
 	$current_version = $new_version;
 }
 
+$added_dirs = [];
+
 function add_file( $phar, $path ) {
-	$key = str_replace( WP_CLI_BASE_PATH, '', $path );
+	global $added_dirs;
+
+	$key            = str_replace( WP_CLI_BASE_PATH, '', (string) $path );
+	$normalized_key = str_replace( '\\', '/', $key );
+
+	// Filter vendor/composer/installed.php after all files are added so it
+	// only references packages actually bundled in the Phar.
+	$installed_php_key = str_replace( '\\', '/', str_replace( WP_CLI_BASE_PATH, '', WP_CLI_VENDOR_DIR . '/composer/installed.php' ) );
+	if ( $installed_php_key === $normalized_key ) {
+		return;
+	}
 
 	if ( ! BE_QUIET ) {
 		echo "$key - $path" . PHP_EOL;
+	}
+
+	$dir = dirname( $normalized_key );
+	while ( '' !== $dir && '.' !== $dir && '/' !== $dir && ! isset( $added_dirs[ $dir ] ) ) {
+		$added_dirs[ $dir ] = true;
+		$dir                = dirname( $dir );
 	}
 
 	$basename = basename( $path );
@@ -111,6 +129,86 @@ function add_file( $phar, $path ) {
 	} else {
 		$phar[ $key ] = (string) file_get_contents( $path );
 	}
+}
+
+/**
+ * Lexically resolves `.` and `..` segments in a Phar-relative path.
+ *
+ * @param string $path Path to normalize.
+ * @return string Normalized path with leading slash and no trailing slash.
+ */
+function normalize_phar_path( $path ) {
+	$parts = explode( '/', str_replace( '\\', '/', $path ) );
+	$stack = [];
+	foreach ( $parts as $part ) {
+		if ( '' === $part || '.' === $part ) {
+			continue;
+		}
+		if ( '..' === $part ) {
+			array_pop( $stack );
+			continue;
+		}
+		$stack[] = $part;
+	}
+	return '/' . implode( '/', $stack );
+}
+
+/**
+ * Filters Composer's installed.php so it only lists packages actually bundled in the Phar.
+ *
+ * @param string              $installed_php_path Path to vendor/composer/installed.php.
+ * @param array<string, bool> $added_dirs         Map of Phar-relative directories that contain added files.
+ * @return string Filtered PHP file contents.
+ */
+function filter_installed_php( $installed_php_path, array $added_dirs ) {
+	$installed = require $installed_php_path;
+	if ( ! is_array( $installed ) ) {
+		return (string) file_get_contents( $installed_php_path );
+	}
+
+	$real_path    = realpath( $installed_php_path );
+	$composer_dir = dirname( false !== $real_path ? $real_path : $installed_php_path );
+	$composer_key = str_replace( '\\', '/', str_replace( WP_CLI_BASE_PATH, '', WP_CLI_VENDOR_DIR . '/composer' ) );
+	$root_name    = isset( $installed['root'] ) && is_array( $installed['root'] ) && isset( $installed['root']['name'] ) && is_string( $installed['root']['name'] )
+		? $installed['root']['name']
+		: '';
+
+	if ( isset( $installed['root'] ) && is_array( $installed['root'] ) ) {
+		$installed['root']['dev'] = false;
+	}
+
+	if ( isset( $installed['versions'] ) && is_array( $installed['versions'] ) ) {
+		foreach ( $installed['versions'] as $name => $info ) {
+			if ( $name === $root_name ) {
+				continue;
+			}
+			if ( ! is_array( $info ) ) {
+				continue;
+			}
+			if ( isset( $info['install_path'] ) && is_string( $info['install_path'] ) ) {
+				if ( 0 === strpos( $info['install_path'], $composer_dir . '/' ) ) {
+					$rel_suffix     = substr( $info['install_path'], strlen( $composer_dir ) );
+					$normalized_key = normalize_phar_path( $composer_key . $rel_suffix );
+					if ( ! isset( $added_dirs[ $normalized_key ] ) ) {
+						unset( $installed['versions'][ $name ] );
+					}
+				} elseif ( ! empty( $info['dev_requirement'] ) ) {
+					unset( $installed['versions'][ $name ] );
+				}
+			} elseif ( ! empty( $info['dev_requirement'] ) ) {
+				unset( $installed['versions'][ $name ] );
+			}
+		}
+	}
+
+	// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_var_export -- Generating PHP data file for Phar.
+	$exported = var_export( $installed, true );
+	// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_var_export -- Escaping path prefix to match var_export output.
+	$prefix   = var_export( $composer_dir . '/', true );
+	$search   = substr( $prefix, 0, -1 );
+	$exported = str_replace( $search, "__DIR__ . '/", $exported );
+
+	return "<?php return {$exported};\n";
 }
 
 function set_file_contents( $phar, $path, $content ) {
@@ -323,6 +421,11 @@ if ( 'cli' !== BUILD && is_dir( WP_CLI_VENDOR_DIR . '/composer/composer' ) ) {
 	add_file( $phar, WP_CLI_VENDOR_DIR . '/composer/composer/res/composer-schema.json' );
 }
 add_file( $phar, WP_CLI_ROOT . '/bundle/rmccue/requests/certificates/cacert.pem' );
+
+$installed_php_path = WP_CLI_VENDOR_DIR . '/composer/installed.php';
+if ( file_exists( $installed_php_path ) ) {
+	set_file_contents( $phar, $installed_php_path, filter_installed_php( $installed_php_path, $added_dirs ) );
+}
 
 set_file_contents( $phar, WP_CLI_ROOT . '/COMPOSER_VERSIONS', get_composer_versions( $current_version ) );
 set_file_contents( $phar, WP_CLI_ROOT . '/VERSION', $current_version );
