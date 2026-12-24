@@ -1,0 +1,12 @@
+# Opts this package into the static analysis of the PHP blocks in its feature files.
+#
+# The defaults in `wp-cli/wp-cli-tests` (`phpstan/feature-files.neon`) are applied
+# first, so this file only needs to hold package-specific overrides.
+
+parameters:
+	ignoreErrors:
+		# command.feature intentionally registers a nonexistent method callable to verify the error message.
+		-
+			identifier: argument.type
+			message: '#^Parameter \#2 \$callable of static method WP_CLI::add_command\(\) expects .+, array\{Foo_Class, ''bar''\} given\.$#'
+			path: '*/command.feature_L*.php'

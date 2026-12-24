@@ -399,7 +399,7 @@ Feature: WP-CLI Commands
            *
            * @when before_wp_load
            */
-          function foo( $args ) {
+          public function foo( $args ) {
               WP_CLI::success( $this->prefix . ':' . $args[0] );
           }
       }
@@ -445,7 +445,7 @@ Feature: WP-CLI Commands
            *
            * @when before_wp_load
            */
-          function foo( $args ) {
+          public function foo( $args ) {
               WP_CLI::success( $args[0] );
           }
       }
@@ -493,7 +493,7 @@ Feature: WP-CLI Commands
            *
            * @when before_wp_load
            */
-          function __invoke( $args ) {
+          public function __invoke( $args ) {
               WP_CLI::success( $this->message );
           }
       }
@@ -522,7 +522,7 @@ Feature: WP-CLI Commands
            *
            * @when before_wp_load
            */
-          function foo( $args ) {
+          public function foo( $args ) {
               WP_CLI::success( $args[0] );
           }
       }
@@ -666,7 +666,7 @@ Feature: WP-CLI Commands
       WP_CLI::add_command(
           'foo',
           function ( $args ) {
-              WP_CLI::log( count( $args ) );
+              WP_CLI::log( (string) count( $args ) );
           },
           array(
               'when' => 'before_wp_load',
@@ -818,44 +818,44 @@ Feature: WP-CLI Commands
     Given a hello-command.php file:
       """
       <?php
-        $hello_command = function ( $args, $assoc_args ) {
-            list( $name ) = $args;
-            $type = $assoc_args['type'];
-            WP_CLI::$type( "Hello, $name!" );
-            if ( isset( $assoc_args['honk'] ) ) {
-                WP_CLI::log( 'Honk!' );
-            }
-        };
-          WP_CLI::add_command(
-              'example hello',
-              $hello_command,
-              array(
-                  'shortdesc' => 'Prints a greeting.',
-                  'synopsis' => array(
-                      array(
-                          'type'      => 'positional',
-                          'name'      => 'name',
-                          'description' => 'Name of person to greet.',
-                          'optional'  => false,
-                          'repeating' => false,
-                      ),
-                      array(
-                          'type'     => 'assoc',
-                          'name'     => 'type',
-                          'optional' => true,
-                          'default'  => 'success',
-                          'options'  => array( 'success', 'error' ),
-                      ),
-                      array(
-                          'type'     => 'flag',
-                          'name'     => 'honk',
-                          'optional' => true,
-                      ),
+      $hello_command = function ( $args, $assoc_args ) {
+          list( $name ) = $args;
+          $type         = $assoc_args['type'];
+          WP_CLI::$type( "Hello, $name!" );
+          if ( isset( $assoc_args['honk'] ) ) {
+              WP_CLI::log( 'Honk!' );
+          }
+      };
+      WP_CLI::add_command(
+          'example hello',
+          $hello_command,
+          array(
+              'shortdesc' => 'Prints a greeting.',
+              'synopsis'  => array(
+                  array(
+                      'type'        => 'positional',
+                      'name'        => 'name',
+                      'description' => 'Name of person to greet.',
+                      'optional'    => false,
+                      'repeating'   => false,
                   ),
-                  'when' => 'after_wp_load',
-                  'longdesc'    => "\r\n## EXAMPLES\n\n# Say hello to Newman\nwp example hello Newman\nSuccess: Hello, Newman!",
-              )
-          );
+                  array(
+                      'type'     => 'assoc',
+                      'name'     => 'type',
+                      'optional' => true,
+                      'default'  => 'success',
+                      'options'  => array( 'success', 'error' ),
+                  ),
+                  array(
+                      'type'     => 'flag',
+                      'name'     => 'honk',
+                      'optional' => true,
+                  ),
+              ),
+              'when'      => 'after_wp_load',
+              'longdesc'  => "\r\n## EXAMPLES\n\n# Say hello to Newman\nwp example hello Newman\nSuccess: Hello, Newman!",
+          )
+      );
       """
 
     When I run `wp --require=hello-command.php help example hello`
@@ -1163,7 +1163,7 @@ Feature: WP-CLI Commands
            *
            * @when before_wp_load
            */
-          function message( $args ) {
+          public function message( $args ) {
               WP_CLI::success( $this->message );
           }
       }
