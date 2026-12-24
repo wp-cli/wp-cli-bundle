@@ -22,9 +22,18 @@ Feature: Check `utils/make-phar.php` output
       """
     And STDOUT should be empty
 
-    When I try `grep -a '/dealerdirect\|[^/]/squizlabs(?!/PHP_CodeSniffer/wiki)\|/wimg' {PHAR_PATH}`
-    Then the return code should be 1
-    And STDOUT should be empty
+    When I run `php -r 'echo preg_match_all( "#/dealerdirect|[^/]/squizlabs(?!/PHP_CodeSniffer/wiki)|/wimg#", (string) file_get_contents( "{PHAR_PATH}" ) );'`
+    Then STDOUT should be:
+      """
+      0
+      """
+    And STDERR should be empty
+
+    When I run `php -r '$d = require "phar://{PHAR_PATH}/vendor/composer/installed.php"; $v = $d["versions"]; echo ( false === $d["root"]["dev"] && empty( array_intersect( [ "dealerdirect/phpcodesniffer-composer-installer", "squizlabs/php_codesniffer", "wimg/php-compatibility", "phpunit/phpunit" ], array_keys( $v ) ) ) && isset( $v["wp-cli/wp-cli"]["install_path"], $v["wp-cli/package-command"]["install_path"] ) && is_dir( $v["wp-cli/wp-cli"]["install_path"] ) && is_dir( $v["wp-cli/package-command"]["install_path"] ) ) ? "ok" : "fail";'`
+    Then STDOUT should be:
+      """
+      ok
+      """
     And STDERR should be empty
 
   Scenario: Phar renaming affects template path resolution
