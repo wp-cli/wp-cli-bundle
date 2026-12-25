@@ -1,8 +1,5 @@
 Feature: Check `utils/make-phar.php` output
 
-  @broken
-  # TODO: Composer v2 has added a new install-path which references dealerdirect:
-  # 'install_path' => __DIR__ . '/../dealerdirect/phpcodesniffer-composer-installer',
   Scenario: Check autoload stripping of phpcs development classes
     Given an empty directory
     And a new Phar with the same version
@@ -10,7 +7,7 @@ Feature: Check `utils/make-phar.php` output
       """
       <?php
 
-      WP_CLI::add_command( 'command example', 'Dealerdirect\Composer\Plugin\Installers\PHPCodeSniffer\Plugin' );
+      WP_CLI::add_command( 'command example', 'PHPCSStandards\Composer\Plugin\Installers\PHPCodeSniffer\Plugin' );
       """
 
     When I try `php -derror_log='' {PHAR_PATH} --require=custom-cmd.php help`
@@ -25,9 +22,18 @@ Feature: Check `utils/make-phar.php` output
       """
     And STDOUT should be empty
 
-    When I try `grep -a '/dealerdirect\|[^/]/squizlabs(?!/PHP_CodeSniffer/wiki)\|/wimg' {PHAR_PATH}`
-    Then the return code should be 1
-    And STDOUT should be empty
+    When I run `php -r 'echo preg_match_all( "#/dealerdirect|[^/]/squizlabs(?!/PHP_CodeSniffer/wiki)|/wimg#", (string) file_get_contents( "{PHAR_PATH}" ) );'`
+    Then STDOUT should be:
+      """
+      0
+      """
+    And STDERR should be empty
+
+    When I run `php -r '$d = require "phar://{PHAR_PATH}/vendor/composer/installed.php"; $v = $d["versions"]; echo ( false === $d["root"]["dev"] && empty( array_intersect( [ "dealerdirect/phpcodesniffer-composer-installer", "squizlabs/php_codesniffer", "wimg/php-compatibility", "phpunit/phpunit" ], array_keys( $v ) ) ) && isset( $v["wp-cli/wp-cli"]["install_path"], $v["wp-cli/package-command"]["install_path"] ) && is_dir( $v["wp-cli/wp-cli"]["install_path"] ) && is_dir( $v["wp-cli/package-command"]["install_path"] ) ) ? "ok" : "fail";'`
+    Then STDOUT should be:
+      """
+      ok
+      """
     And STDERR should be empty
 
   Scenario: Phar renaming affects template path resolution
