@@ -329,8 +329,53 @@ set_file_contents( $phar, WP_CLI_ROOT . '/VERSION', $current_version );
 
 $phar_boot = str_replace( WP_CLI_BASE_PATH, '', WP_CLI_BUNDLE_ROOT . '/php/boot-phar.php' );
 $phar_boot = '/' . ltrim( $phar_boot, '/' );
-$phar->setStub(
-	<<<EOB
+
+// Embed the zero-dependency Worker\Protocol class in the Phar stub when present
+// so opt-in warm worker hits (WP_CLI_ENABLE_WORKER=1) dispatch directly over the
+// Unix socket BEFORE Phar::mapPhar() verifies the SHA-512 archive signature.
+// OPcache file-cache restart for Phar invocations is handled cross-platform by
+// WP_CLI\Bootstrap\RestartWithOpcache (wp-cli/wp-cli#6439).
+$protocol_path  = WP_CLI_ROOT . '/php/WP_CLI/Worker/Protocol.php';
+$protocol_block = '';
+if ( is_file( $protocol_path ) ) {
+	$protocol_src   = (string) php_strip_whitespace( $protocol_path );
+	$protocol_src   = (string) preg_replace( '/^<\?php\s*/', '', $protocol_src );
+	$protocol_src   = (string) preg_replace( '/^\s*namespace\s+WP_CLI\\\\Worker\s*;\s*/', '', $protocol_src );
+	$protocol_block = "namespace WP_CLI\\Worker {\n{$protocol_src}\n}\n";
+}
+
+if ( '' !== $protocol_block ) {
+	$phar->setStub(
+		<<<EOB
+#!/usr/bin/env php
+<?php
+{$protocol_block}namespace {
+if (
+	PHP_VERSION_ID >= 70224
+	&& 'cli' === PHP_SAPI
+	&& isset( \$argv )
+	&& is_array( \$argv )
+	&& getenv( 'WP_CLI_ENABLE_WORKER' )
+	&& ! getenv( 'WP_CLI_DISABLE_WORKER' )
+	&& class_exists( '\\WP_CLI\\Worker\\Protocol', false )
+) {
+	\$__wp_phar_id = 'phar://' . ( realpath( __FILE__ ) ?: __FILE__ );
+	\$__wp_rc      = \\WP_CLI\\Worker\\Protocol::try_dispatch( \$argv, \$__wp_phar_id, PHP_BINARY );
+	if ( null !== \$__wp_rc ) {
+		exit( \$__wp_rc );
+	}
+	unset( \$__wp_phar_id, \$__wp_rc );
+}
+Phar::mapPhar();
+include 'phar://wp-cli.phar{$phar_boot}';
+}
+__HALT_COMPILER();
+?>
+EOB
+	);
+} else {
+	$phar->setStub(
+		<<<EOB
 #!/usr/bin/env php
 <?php
 Phar::mapPhar();
@@ -338,7 +383,8 @@ include 'phar://wp-cli.phar{$phar_boot}';
 __HALT_COMPILER();
 ?>
 EOB
-);
+	);
+}
 
 // PHP verifies the signature over the whole archive on every invocation, and
 // SHA-512 is noticeably faster to compute than the SHA-256 default on 64-bit CPUs.
