@@ -119,8 +119,45 @@ Feature: `wp cli` tasks
   Scenario: Install WP-CLI nightly
     Given an empty directory
     And a new Phar with version "2.8.0"
+    And a mock-nightly.php file:
+      """
+      <?php
+      WP_CLI::add_hook(
+          'http_request_options',
+          static function ( $options ) {
+              \WP_CLI\RequestsLibrary::register_autoloader();
+              $options['transport'] = new class() implements \WpOrg\Requests\Transport {
+                  public function request( $url, $headers = [], $data = [], $options = [] ) {
+                      if ( 'https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli-nightly.manifest.json' === $url ) {
+                          return "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n\r\n{}";
+                      }
+                      if ( 'https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli-nightly.phar' === $url ) {
+                          if ( ! empty( $options['filename'] ) ) {
+                              copy( $_SERVER['argv'][0], $options['filename'] );
+                          }
+                          return "HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream";
+                      }
+                      if ( 'https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli-nightly.phar.sha512' === $url ) {
+                          $hash = hash_file( 'sha512', $_SERVER['argv'][0] );
+                          return "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\n\r\n{$hash}";
+                      }
+                      throw new Exception( "Unexpected HTTP request: {$url}" );
+                  }
 
-    When I run `{PHAR_PATH} cli update --nightly --yes`
+                  public function request_multiple( $requests, $options ) {
+                      throw new Exception( 'Method not implemented.' );
+                  }
+
+                  public static function test( $capabilities = [] ) {
+                      return true;
+                  }
+              };
+              return $options;
+          }
+      );
+      """
+
+    When I run `{PHAR_PATH} --require=mock-nightly.php cli update --nightly --yes`
     Then STDOUT should contain:
       """
       sha512 hash verified:
@@ -177,15 +214,44 @@ Feature: `wp cli` tasks
   Scenario: Fail update when sha512 hash cannot be accessed
     Given an empty directory
     And a new Phar with version "2.8.0"
-    And that HTTP requests to https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli-nightly.phar.sha512 will respond with:
+    And a mock-nightly.php file:
       """
-      HTTP/1.1 404 Not Found
-      Content-Type: text/plain
+      <?php
+      WP_CLI::add_hook(
+          'http_request_options',
+          static function ( $options ) {
+              \WP_CLI\RequestsLibrary::register_autoloader();
+              $options['transport'] = new class() implements \WpOrg\Requests\Transport {
+                  public function request( $url, $headers = [], $data = [], $options = [] ) {
+                      if ( 'https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli-nightly.manifest.json' === $url ) {
+                          return "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n\r\n{}";
+                      }
+                      if ( 'https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli-nightly.phar' === $url ) {
+                          if ( ! empty( $options['filename'] ) ) {
+                              file_put_contents( $options['filename'], 'dummy-phar-content' );
+                          }
+                          return "HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream";
+                      }
+                      if ( 'https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli-nightly.phar.sha512' === $url ) {
+                          return "HTTP/1.1 404 Not Found\r\nContent-Type: text/plain\r\n\r\nNot Found";
+                      }
+                      throw new Exception( "Unexpected HTTP request: {$url}" );
+                  }
 
-      Not Found
+                  public function request_multiple( $requests, $options ) {
+                      throw new Exception( 'Method not implemented.' );
+                  }
+
+                  public static function test( $capabilities = [] ) {
+                      return true;
+                  }
+              };
+              return $options;
+          }
+      );
       """
 
-    When I try `{PHAR_PATH} cli update --nightly --yes`
+    When I try `{PHAR_PATH} --require=mock-nightly.php cli update --nightly --yes`
     Then STDERR should contain:
       """
       Error: Couldn't access sha512 hash for release (HTTP code 404).
@@ -195,15 +261,44 @@ Feature: `wp cli` tasks
   Scenario: Fail update when sha512 hash is malformed
     Given an empty directory
     And a new Phar with version "2.8.0"
-    And that HTTP requests to https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli-nightly.phar.sha512 will respond with:
+    And a mock-nightly.php file:
       """
-      HTTP/1.1 200 OK
-      Content-Type: text/plain
+      <?php
+      WP_CLI::add_hook(
+          'http_request_options',
+          static function ( $options ) {
+              \WP_CLI\RequestsLibrary::register_autoloader();
+              $options['transport'] = new class() implements \WpOrg\Requests\Transport {
+                  public function request( $url, $headers = [], $data = [], $options = [] ) {
+                      if ( 'https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli-nightly.manifest.json' === $url ) {
+                          return "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n\r\n{}";
+                      }
+                      if ( 'https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli-nightly.phar' === $url ) {
+                          if ( ! empty( $options['filename'] ) ) {
+                              file_put_contents( $options['filename'], 'dummy-phar-content' );
+                          }
+                          return "HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream";
+                      }
+                      if ( 'https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli-nightly.phar.sha512' === $url ) {
+                          return "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\n\r\ninvalidsha512hash";
+                      }
+                      throw new Exception( "Unexpected HTTP request: {$url}" );
+                  }
 
-      invalidsha512hash
+                  public function request_multiple( $requests, $options ) {
+                      throw new Exception( 'Method not implemented.' );
+                  }
+
+                  public static function test( $capabilities = [] ) {
+                      return true;
+                  }
+              };
+              return $options;
+          }
+      );
       """
 
-    When I try `{PHAR_PATH} cli update --nightly --yes`
+    When I try `{PHAR_PATH} --require=mock-nightly.php cli update --nightly --yes`
     Then STDERR should contain:
       """
       Error: Invalid sha512 hash received for release.
@@ -213,15 +308,44 @@ Feature: `wp cli` tasks
   Scenario: Fail update when sha512 hash mismatches
     Given an empty directory
     And a new Phar with version "2.8.0"
-    And that HTTP requests to https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli-nightly.phar.sha512 will respond with:
+    And a mock-nightly.php file:
       """
-      HTTP/1.1 200 OK
-      Content-Type: text/plain
+      <?php
+      WP_CLI::add_hook(
+          'http_request_options',
+          static function ( $options ) {
+              \WP_CLI\RequestsLibrary::register_autoloader();
+              $options['transport'] = new class() implements \WpOrg\Requests\Transport {
+                  public function request( $url, $headers = [], $data = [], $options = [] ) {
+                      if ( 'https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli-nightly.manifest.json' === $url ) {
+                          return "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n\r\n{}";
+                      }
+                      if ( 'https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli-nightly.phar' === $url ) {
+                          if ( ! empty( $options['filename'] ) ) {
+                              file_put_contents( $options['filename'], 'dummy-phar-content' );
+                          }
+                          return "HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream";
+                      }
+                      if ( 'https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli-nightly.phar.sha512' === $url ) {
+                          return "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\n\r\ndeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef";
+                      }
+                      throw new Exception( "Unexpected HTTP request: {$url}" );
+                  }
 
-      deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef
+                  public function request_multiple( $requests, $options ) {
+                      throw new Exception( 'Method not implemented.' );
+                  }
+
+                  public static function test( $capabilities = [] ) {
+                      return true;
+                  }
+              };
+              return $options;
+          }
+      );
       """
 
-    When I try `{PHAR_PATH} cli update --nightly --yes`
+    When I try `{PHAR_PATH} --require=mock-nightly.php cli update --nightly --yes`
     Then STDERR should contain:
       """
       Error: sha512 hash for download
@@ -235,15 +359,45 @@ Feature: `wp cli` tasks
   Scenario: Update only verifies the sha512 hash
     Given an empty directory
     And a new Phar with version "2.8.0"
-    And that HTTP requests to https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli-nightly.phar.md5 will respond with:
+    And a mock-nightly.php file:
       """
-      HTTP/1.1 200 OK
-      Content-Type: text/plain
+      <?php
+      WP_CLI::add_hook(
+          'http_request_options',
+          static function ( $options ) {
+              \WP_CLI\RequestsLibrary::register_autoloader();
+              $options['transport'] = new class() implements \WpOrg\Requests\Transport {
+                  public function request( $url, $headers = [], $data = [], $options = [] ) {
+                      if ( 'https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli-nightly.manifest.json' === $url ) {
+                          return "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n\r\n{}";
+                      }
+                      if ( 'https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli-nightly.phar' === $url ) {
+                          if ( ! empty( $options['filename'] ) ) {
+                              copy( $_SERVER['argv'][0], $options['filename'] );
+                          }
+                          return "HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream";
+                      }
+                      if ( 'https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli-nightly.phar.sha512' === $url ) {
+                          $hash = hash_file( 'sha512', $_SERVER['argv'][0] );
+                          return "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\n\r\n{$hash}";
+                      }
+                      throw new Exception( "Unexpected HTTP request: {$url}" );
+                  }
 
-      invalidmd5hash
+                  public function request_multiple( $requests, $options ) {
+                      throw new Exception( 'Method not implemented.' );
+                  }
+
+                  public static function test( $capabilities = [] ) {
+                      return true;
+                  }
+              };
+              return $options;
+          }
+      );
       """
 
-    When I run `{PHAR_PATH} cli update --nightly --yes`
+    When I run `{PHAR_PATH} --require=mock-nightly.php cli update --nightly --yes`
     Then STDOUT should contain:
       """
       sha512 hash verified:

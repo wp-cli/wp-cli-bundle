@@ -61,7 +61,7 @@ Feature: Check `utils/make-phar.php` output
     And a new Phar with the same version
 
     When I run `cp {PHAR_PATH} signed.phar`
-    And I run `php -r 'echo (new Phar( "signed.phar" ))->getSignature()["hash_type"];'`
+    And I run `php -r "echo (new Phar( 'signed.phar' ))->getSignature()['hash_type'];"`
     Then STDOUT should be:
       """
       SHA-512
@@ -70,8 +70,14 @@ Feature: Check `utils/make-phar.php` output
   Scenario: Bundled command assets are included in the Phar
     Given an empty directory
     And a new Phar with the same version
+    And a check-phar.php file:
+      """
+      <?php
+      $phar = new Phar( $argv[1] );
+      echo isset( $phar['vendor/wp-cli/i18n-command/assets/block-i18n.json'] ) && isset( $phar['vendor/wp-cli/i18n-command/assets/theme-i18n.json'] ) ? 'present' : 'missing';
+      """
 
-    When I run `php -r '$phar = new Phar( "{PHAR_PATH}" ); echo isset( $phar["vendor/wp-cli/i18n-command/assets/block-i18n.json"] ) && isset( $phar["vendor/wp-cli/i18n-command/assets/theme-i18n.json"] ) ? "present" : "missing";'`
+    When I run `php check-phar.php {PHAR_PATH}`
     Then STDOUT should be:
       """
       present
@@ -80,8 +86,20 @@ Feature: Check `utils/make-phar.php` output
   Scenario: Dev-only Symfony packages are excluded from the Phar
     Given an empty directory
     And a new Phar with the same version
+    And a check-phar.php file:
+      """
+      <?php
+      $phar  = new Phar( $argv[1] );
+      $found = 0;
+      foreach ( new RecursiveIteratorIterator( $phar ) as $file ) {
+          if ( false !== strpos( str_replace( '\\', '/', $file->getPathname() ), '/vendor/symfony/' ) ) {
+              ++$found;
+          }
+      }
+      echo $found;
+      """
 
-    When I run `php -r '$phar = new Phar( "{PHAR_PATH}" ); $found = 0; foreach ( new RecursiveIteratorIterator( $phar ) as $file ) { if ( false !== strpos( $file->getPathname(), "/vendor/symfony/" ) ) { ++$found; } } echo $found;'`
+    When I run `php check-phar.php {PHAR_PATH}`
     Then STDOUT should be:
       """
       0
