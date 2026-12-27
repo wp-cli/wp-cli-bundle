@@ -81,8 +81,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-15T21:34:37+00:00",
-            "published-time": "2026-12-15T21:35:17+00:00"
+            "time": "2026-12-15T21:34:37+00:00"
         },
         {
             "name": "eftec/bladeone",
@@ -452,8 +451,7 @@
                 "issues": "https://github.com/bobthecow/mustache.php/issues",
                 "source": "https://github.com/bobthecow/mustache.php/tree/v3.2.0"
             },
-            "time": "2026-05-10T04:13:08+00:00",
-            "published-time": "2026-05-10T04:16:00+00:00"
+            "time": "2026-05-10T04:13:08+00:00"
         },
         {
             "name": "nb/oxymel",
@@ -2170,8 +2168,7 @@
             "support": {
                 "source": "https://github.com/wp-cli/spyc/tree/0.6.9"
             },
-            "time": "2026-12-22T17:48:37+00:00",
-            "published-time": "2026-12-22T20:23:25+00:00"
+            "time": "2026-12-22T17:48:37+00:00"
         },
         {
             "name": "wp-cli/php-cli-tools",
@@ -2233,8 +2230,7 @@
                 "issues": "https://github.com/wp-cli/php-cli-tools/issues",
                 "source": "https://github.com/wp-cli/php-cli-tools/tree/v0.13.5"
             },
-            "time": "2026-12-24T10:16:36+00:00",
-            "published-time": "2026-12-24T10:17:01+00:00"
+            "time": "2026-12-24T10:16:36+00:00"
         },
         {
             "name": "wp-cli/rewrite-command",
@@ -2877,8 +2873,7 @@
                 "issues": "https://github.com/wp-cli/wp-cli/issues",
                 "source": "https://github.com/wp-cli/wp-cli"
             },
-            "time": "2026-12-24T23:00:36+00:00",
-            "published-time": "2026-12-24T23:00:40+00:00"
+            "time": "2026-12-27T20:28:44+00:00"
         },
         {
             "name": "wp-cli/wp-config-transformer",
@@ -7544,16 +7539,16 @@
         },
         {
             "name": "wp-cli/package-command",
-            "version": "v3.1.2",
+            "version": "v3.1.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/wp-cli/package-command.git",
-                "reference": "e4e8b72c5aadb9bbe913adf7f80533706ecac7b2"
+                "reference": "4de56026562c380846374df124beaf58bf22f0a5"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/wp-cli/package-command/zipball/e4e8b72c5aadb9bbe913adf7f80533706ecac7b2",
-                "reference": "e4e8b72c5aadb9bbe913adf7f80533706ecac7b2",
+                "url": "https://api.github.com/repos/wp-cli/package-command/zipball/4de56026562c380846374df124beaf58bf22f0a5",
+                "reference": "4de56026562c380846374df124beaf58bf22f0a5",
                 "shasum": ""
             },
             "require": {
@@ -7562,7 +7557,7 @@
             },
             "require-dev": {
                 "wp-cli/scaffold-command": "^1 || ^2 || ^3",
-                "wp-cli/wp-cli-tests": "^5"
+                "wp-cli/wp-cli-tests": "^5.3.0"
             },
             "type": "wp-cli-package",
             "extra": {
@@ -7605,9 +7600,9 @@
             "homepage": "https://github.com/wp-cli/package-command",
             "support": {
                 "issues": "https://github.com/wp-cli/package-command/issues",
-                "source": "https://github.com/wp-cli/package-command/tree/v3.1.2"
+                "source": "https://github.com/wp-cli/package-command/tree/v3.1.3"
             },
-            "time": "2026-12-14T17:13:50+00:00"
+            "time": "2026-12-24T14:17:50+00:00"
         },
         {
             "name": "wp-cli/wp-cli-tests",
@@ -7933,5 +7928,5 @@
     "platform-overrides": {
         "php": "7.2.24"
     },
-    "plugin-api-version": "2.11.0"
+    "plugin-api-version": "2.9.0"
 }
