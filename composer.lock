@@ -2361,16 +2361,16 @@
         },
         {
             "name": "wp-cli/scaffold-command",
-            "version": "v3.0.5",
+            "version": "v3.0.6",
             "source": {
                 "type": "git",
                 "url": "https://github.com/wp-cli/scaffold-command.git",
-                "reference": "f438937d71f5796bfa01a5d0d6d6e3319d4e53d1"
+                "reference": "8b779b3f9d35420d26e07acb8dafb48f0c9a5b3a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/wp-cli/scaffold-command/zipball/f438937d71f5796bfa01a5d0d6d6e3319d4e53d1",
-                "reference": "f438937d71f5796bfa01a5d0d6d6e3319d4e53d1",
+                "url": "https://api.github.com/repos/wp-cli/scaffold-command/zipball/8b779b3f9d35420d26e07acb8dafb48f0c9a5b3a",
+                "reference": "8b779b3f9d35420d26e07acb8dafb48f0c9a5b3a",
                 "shasum": ""
             },
             "require": {
@@ -2426,9 +2426,9 @@
             "homepage": "https://github.com/wp-cli/scaffold-command",
             "support": {
                 "issues": "https://github.com/wp-cli/scaffold-command/issues",
-                "source": "https://github.com/wp-cli/scaffold-command/tree/v3.0.5"
+                "source": "https://github.com/wp-cli/scaffold-command/tree/v3.0.6"
             },
-            "time": "2026-12-14T17:14:01+00:00"
+            "time": "2026-12-27T12:25:40+00:00"
         },
         {
             "name": "wp-cli/search-replace-command",
