@@ -73,7 +73,7 @@ Feature: Check `utils/make-phar.php` output
     And a check-phar.php file:
       """
       <?php
-      $phar = new Phar( $argv[1] );
+      $phar = new Phar( $_SERVER['argv'][1] );
       echo isset( $phar['vendor/wp-cli/i18n-command/assets/block-i18n.json'] ) && isset( $phar['vendor/wp-cli/i18n-command/assets/theme-i18n.json'] ) ? 'present' : 'missing';
       """
 
@@ -89,7 +89,7 @@ Feature: Check `utils/make-phar.php` output
     And a check-phar.php file:
       """
       <?php
-      $phar  = new Phar( $argv[1] );
+      $phar  = new Phar( $_SERVER['argv'][1] );
       $found = 0;
       foreach ( new RecursiveIteratorIterator( $phar ) as $file ) {
           if ( false !== strpos( str_replace( '\\', '/', $file->getPathname() ), '/vendor/symfony/' ) ) {
