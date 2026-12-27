@@ -128,17 +128,18 @@ Feature: `wp cli` tasks
               \WP_CLI\RequestsLibrary::register_autoloader();
               $options['transport'] = new class() implements \WpOrg\Requests\Transport {
                   public function request( $url, $headers = [], $data = [], $options = [] ) {
+                      $stub = "#!/usr/bin/env php\n<?php echo in_array( '--info', \$_SERVER['argv'], true ) ? \"WP-CLI version:\\t9.9.9-alpha\\n\" : \"WP-CLI 9.9.9-alpha\\n\";\n";
                       if ( 'https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli-nightly.manifest.json' === $url ) {
                           return "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n\r\n{}";
                       }
                       if ( 'https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli-nightly.phar' === $url ) {
                           if ( ! empty( $options['filename'] ) ) {
-                              copy( $_SERVER['argv'][0], $options['filename'] );
+                              file_put_contents( $options['filename'], $stub );
                           }
                           return "HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream";
                       }
                       if ( 'https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli-nightly.phar.sha512' === $url ) {
-                          $hash = hash_file( 'sha512', $_SERVER['argv'][0] );
+                          $hash = hash( 'sha512', $stub );
                           return "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\n\r\n{$hash}";
                       }
                       throw new Exception( "Unexpected HTTP request: {$url}" );
@@ -166,9 +167,14 @@ Feature: `wp cli` tasks
       """
       Success: Updated WP-CLI to the latest nightly release.
       """
-
     And STDERR should be empty
     And the return code should be 0
+
+    When I run `{PHAR_PATH} cli version`
+    Then STDOUT should be:
+      """
+      WP-CLI 9.9.9-alpha
+      """
 
   @github-api
   Scenario: Install WP-CLI stable

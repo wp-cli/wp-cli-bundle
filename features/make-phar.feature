@@ -60,7 +60,7 @@ Feature: Check `utils/make-phar.php` output
     Given an empty directory
     And a new Phar with the same version
 
-    When I run `cp {PHAR_PATH} signed.phar`
+    When I run `cp "{PHAR_PATH}" signed.phar`
     And I run `php -r "echo (new Phar( 'signed.phar' ))->getSignature()['hash_type'];"`
     Then STDOUT should be:
       """
@@ -77,7 +77,7 @@ Feature: Check `utils/make-phar.php` output
       echo isset( $phar['vendor/wp-cli/i18n-command/assets/block-i18n.json'] ) && isset( $phar['vendor/wp-cli/i18n-command/assets/theme-i18n.json'] ) ? 'present' : 'missing';
       """
 
-    When I run `php check-phar.php {PHAR_PATH}`
+    When I run `php check-phar.php "{PHAR_PATH}"`
     Then STDOUT should be:
       """
       present
@@ -99,7 +99,7 @@ Feature: Check `utils/make-phar.php` output
       echo $found;
       """
 
-    When I run `php check-phar.php {PHAR_PATH}`
+    When I run `php check-phar.php "{PHAR_PATH}"`
     Then STDOUT should be:
       """
       0
