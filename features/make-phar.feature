@@ -104,3 +104,23 @@ Feature: Check `utils/make-phar.php` output
       """
       0
       """
+
+  Scenario: Minimal CLI Phar built with --build=cli runs CLI commands
+    Given an empty directory
+
+    When I run `php -dphar.readonly=0 "{PROJECT_DIR}/utils/make-phar.php" wp-cli-cli.phar --build=cli --quiet`
+    Then the wp-cli-cli.phar file should exist
+
+    When I run `php wp-cli-cli.phar cli version`
+    Then STDOUT should contain:
+      """
+      WP-CLI
+      """
+    And STDERR should be empty
+
+    When I try `php wp-cli-cli.phar plugin list`
+    Then the return code should be 1
+    And STDERR should contain:
+      """
+      'plugin' is not a registered wp command.
+      """
