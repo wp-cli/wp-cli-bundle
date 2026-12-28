@@ -2801,12 +2801,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/wp-cli/wp-cli.git",
-                "reference": "6848fe8ea24cd18e20bee5a8756c978e5b8fd747"
+                "reference": "e89162f00596de3336c892de99fb41e3b02f0254"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/wp-cli/wp-cli/zipball/6848fe8ea24cd18e20bee5a8756c978e5b8fd747",
-                "reference": "6848fe8ea24cd18e20bee5a8756c978e5b8fd747",
+                "url": "https://api.github.com/repos/wp-cli/wp-cli/zipball/e89162f00596de3336c892de99fb41e3b02f0254",
+                "reference": "e89162f00596de3336c892de99fb41e3b02f0254",
                 "shasum": ""
             },
             "require": {
@@ -2823,7 +2823,7 @@
                 "wp-cli/extension-command": "^2 || ^3",
                 "wp-cli/language-command": "^2 || ^3",
                 "wp-cli/package-command": "^2 || ^3",
-                "wp-cli/wp-cli-tests": "^5.4.2"
+                "wp-cli/wp-cli-tests": "^5.6.1"
             },
             "suggest": {
                 "ext-curl": "For better performance when making HTTP requests",
@@ -2878,8 +2878,8 @@
                 "issues": "https://github.com/wp-cli/wp-cli/issues",
                 "source": "https://github.com/wp-cli/wp-cli"
             },
-            "time": "2026-12-27T20:28:44+00:00",
-            "published-time": "2026-12-27T20:28:49+00:00"
+            "time": "2026-12-28T11:58:08+00:00",
+            "published-time": "2026-12-28T11:58:12+00:00"
         },
         {
             "name": "wp-cli/wp-config-transformer",
