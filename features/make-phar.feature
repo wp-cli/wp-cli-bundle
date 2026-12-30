@@ -29,10 +29,35 @@ Feature: Check `utils/make-phar.php` output
       """
     And STDERR should be empty
 
-    When I run `php -r '$d = require "phar://{PHAR_PATH}/vendor/composer/installed.php"; $v = $d["versions"]; echo ( false === $d["root"]["dev"] && empty( array_intersect( [ "dealerdirect/phpcodesniffer-composer-installer", "squizlabs/php_codesniffer", "wimg/php-compatibility", "phpunit/phpunit" ], array_keys( $v ) ) ) && isset( $v["wp-cli/wp-cli"]["install_path"], $v["wp-cli/package-command"]["install_path"] ) && is_dir( $v["wp-cli/wp-cli"]["install_path"] ) && is_dir( $v["wp-cli/package-command"]["install_path"] ) ) ? "ok" : "fail";'`
+    Given a check-installed.php file:
+      """
+      <?php
+      $installed = require 'phar://' . $_SERVER['argv'][1] . '/vendor/composer/installed.php';
+
+      // Composer also lists names that an installed package merely replaces. Those have no install path.
+      $packages = array_filter(
+          $installed['versions'],
+          static function ( $package ) {
+              return isset( $package['install_path'] );
+          }
+      );
+
+      $development = [ 'dealerdirect/phpcodesniffer-composer-installer', 'squizlabs/php_codesniffer', 'wimg/php-compatibility', 'phpunit/phpunit' ];
+
+      echo json_encode(
+          [
+              'dev'         => $installed['root']['dev'],
+              'development' => array_values( array_intersect( $development, array_keys( $packages ) ) ),
+              'framework'   => isset( $packages['wp-cli/wp-cli'] ) && is_dir( $packages['wp-cli/wp-cli']['install_path'] ),
+              'command'     => isset( $packages['wp-cli/package-command'] ) && is_dir( $packages['wp-cli/package-command']['install_path'] ),
+          ]
+      );
+      """
+
+    When I run `php check-installed.php "{PHAR_PATH}"`
     Then STDOUT should be:
       """
-      ok
+      {"dev":false,"development":[],"framework":true,"command":true}
       """
     And STDERR should be empty
 
@@ -113,8 +138,21 @@ Feature: Check `utils/make-phar.php` output
 
   Scenario: Minimal CLI Phar built with --build=cli runs CLI commands
     Given an empty directory
+    And a find-make-phar.php file:
+      """
+      <?php
+      // The bundle is either the project itself or one of its dependencies.
+      $path = $_SERVER['argv'][1] . '/vendor/wp-cli/wp-cli-bundle/utils/make-phar.php';
+      if ( ! file_exists( $path ) ) {
+          $path = $_SERVER['argv'][1] . '/utils/make-phar.php';
+      }
+      echo $path;
+      """
 
-    When I run `php -dphar.readonly=0 "{PROJECT_DIR}/utils/make-phar.php" wp-cli-cli.phar --build=cli --quiet`
+    When I run `php find-make-phar.php "{PROJECT_DIR}"`
+    Then save STDOUT as {MAKE_PHAR_PATH}
+
+    When I run `php -dphar.readonly=0 "{MAKE_PHAR_PATH}" wp-cli-cli.phar --build=cli --quiet`
     Then the wp-cli-cli.phar file should exist
 
     When I run `php wp-cli-cli.phar cli version`
